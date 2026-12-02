@@ -8,18 +8,18 @@ from functools import reduce
 
 
 def solo_tipo(tipo, lecturas):
-    """RF-FP-1: tupla con las lecturas de ese tipo (usa filter)."""
-    raise NotImplementedError
+    """tupla con las lecturas de ese tipo (usa filter)."""
+    return tuple(filter(lambda l: l.tipo == tipo, lecturas))
 
 
 def valores(lecturas):
-    """RF-FP-1: tupla con los valores numéricos (usa map)."""
-    raise NotImplementedError
+    """tupla con los valores numéricos (usa map)."""
+    return tuple(map(lambda l: l.valor, lecturas))
 
 
 def promedio(numeros):
-    """RF-FP-2: promedio usando reduce. Si la colección está vacía regresa 0.0."""
-    raise NotImplementedError
+    """promedio usando reduce. Si la colección está vacía regresa 0.0."""
+    return reduce(lambda a, b: a + b, numeros) / len(numeros)
 
 
 def crear_umbral(minimo=None, maximo=None):
