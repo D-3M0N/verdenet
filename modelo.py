@@ -44,26 +44,50 @@ class Lectura:
 
 
 # --------------------------------------------------------------------- sensores
-# TODO RF-OO-2: Sensor es una clase ABSTRACTA.
-#   - atributos: sensor_id, ubicacion y los valores simulados (privados)
-#   - propiedad de solo lectura `ultimo` (último valor leído válido, o None)
-#   - método abstracto validar(valor) que lanza LecturaInvalidaError
-#   - método leer(tick) que toma el siguiente valor simulado, lo valida,
-#     lo guarda como `ultimo` y regresa una Lectura
 class Sensor(ABC):
     TIPO = "generico"
     UNIDAD = ""
 
+    def __init__(self, sensor_id, ubicacion, valores):
+        self.sensor_id = sensor_id
+        self.ubicacion = ubicacion
+        self.__valores = iter(valores)
+        self.__ultimo = None
 
-# TODO RF-OO-3: SensorTemperatura (válido entre -40 y 60 °C, TIPO="temperatura")
+    @property
+    def ultimo(self):
+        return self.__ultimo
+
+    @abstractmethod
+    def validar(self, valor):
+        """Lanza LecturaInvalidaError si el valor es imposible."""
+
+    def leer(self, tick):
+        valor = next(self.__valores)
+        self.validar(valor)
+        self.__ultimo = valor
+        return Lectura(self.sensor_id, self.TIPO, valor, tick)
+
+    def __str__(self):
+        return f"Sensor {self.TIPO} {self.sensor_id} ({self.ubicacion})"
+
+
 class SensorTemperatura(Sensor):
-    pass
+    TIPO = "temperatura"
+    UNIDAD = "°C"
+
+    def validar(self, valor):
+        if not -40 <= valor <= 60:
+            raise LecturaInvalidaError(self.sensor_id, valor)
 
 
-# TODO RF-OO-3: SensorHumedad (válido entre 0 y 100 %, TIPO="humedad")
 class SensorHumedad(Sensor):
-    pass
+    TIPO = "humedad"
+    UNIDAD = "%"
 
+    def validar(self, valor):
+        if not 0 <= valor <= 100:
+            raise LecturaInvalidaError(self.sensor_id, valor)
 
 # ------------------------------------------------------------------ actuadores
 # TODO RF-OO-4: Actuador con `nombre`, propiedad de solo lectura `encendido`,
