@@ -7,28 +7,40 @@ from dataclasses import dataclass
 
 
 # ---------------------------------------------------------------- excepciones
-# TODO RF-OO-5: crea la jerarquía de excepciones propias.
 class ErrorVerdeNet(Exception):
     """Raíz de las excepciones del proyecto."""
 
 
 class LecturaInvalidaError(ErrorVerdeNet):
-    """TODO: debe guardar los atributos sensor_id y valor, con un mensaje claro."""
+    """Un sensor reportó un valor fuera de su rango."""
+
+    def __init__(self, sensor_id, valor):
+        super().__init__(f"Lectura inválida en {sensor_id}: {valor}")
+        self.sensor_id = sensor_id
+        self.valor = valor
 
 
 class SensorNoEncontradoError(ErrorVerdeNet):
     """Se lanza cuando se busca un sensor que no existe."""
 
+    def __init__(self, sensor_id):
+        super().__init__(f"No existe el sensor {sensor_id}")
+
 
 class ActuadorNoEncontradoError(ErrorVerdeNet):
     """Se lanza cuando se busca un actuador que no existe."""
 
+    def __init__(self, nombre):
+        super().__init__(f"No existe el actuador {nombre}")
+
 
 # -------------------------------------------------------------------- lectura
-# TODO RF-OO-1: una Lectura es un dato inmutable con los campos
-#   sensor_id (str), tipo (str), valor (float), tick (int).
+@dataclass(frozen=True)
 class Lectura:
-    pass
+    sensor_id: str
+    tipo: str
+    valor: float
+    tick: int
 
 
 # --------------------------------------------------------------------- sensores
