@@ -90,22 +90,32 @@ class SensorHumedad(Sensor):
             raise LecturaInvalidaError(self.sensor_id, valor)
 
 # ------------------------------------------------------------------ actuadores
-# TODO RF-OO-4: Actuador con `nombre`, propiedad de solo lectura `encendido`,
-#   activar() (regresa "<nombre> encendido") y desactivar() (regresa "<nombre> apagado").
 class Actuador:
-    pass
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.__encendido = False
+
+    @property
+    def encendido(self):
+        return self.__encendido
+
+    def activar(self):
+        self.__encendido = True
+        return f"{self.nombre} encendido"
+
+    def desactivar(self):
+        self.__encendido = False
+        return f"{self.nombre} apagado"
 
 
-# TODO RF-OO-4: sobreescribe activar() usando super():
-#   Ventilador  -> "<nombre> encendido (ventilando)"
 class Ventilador(Actuador):
-    pass
+    def activar(self):
+        return super().activar() + " (ventilando)"
 
 
-#   Riego       -> "<nombre> encendido (regando)"
 class Riego(Actuador):
-    pass
-
+    def activar(self):
+        return super().activar() + " (regando)"
 
 # ----------------------------------------------------------------- invernadero
 # TODO RF-OO-6: Invernadero (composición). Guarda sensores y actuadores en
