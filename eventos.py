@@ -5,11 +5,27 @@ Equipo: ______________________________   Grupo: ________
 
 
 class EventBus:
-    """RF-EV-1:
-    - suscribir(evento, manejador): registra un callback para ese evento
-    - cancelar(evento, manejador): lo elimina (si no existe, no pasa nada)
-    - publicar(evento, **datos): llama a cada manejador como manejador(**datos),
-      en el orden en que se suscribieron, y regresa cuántos manejadores se ejecutaron
-    - historial: propiedad que regresa una tupla con los nombres de los eventos
-      publicados (aunque no tengan suscriptores)
-    """
+    """Conecta componentes sin que se conozcan entre sí."""
+
+    def __init__(self):
+        self.__suscriptores = {}
+        self.__historial = []
+
+    def suscribir(self, evento, manejador):
+        self.__suscriptores.setdefault(evento, []).append(manejador)
+
+    def cancelar(self, evento, manejador):
+        if manejador in self.__suscriptores.get(evento, []):
+            self.__suscriptores[evento].remove(manejador)
+
+    def publicar(self, evento, **datos):
+        self.__historial.append(evento)
+        # copia: un manejador puede cancelar mientras se publica
+        manejadores = tuple(self.__suscriptores.get(evento, ()))
+        for manejador in manejadores:
+            manejador(**datos)
+        return len(manejadores)
+
+    @property
+    def historial(self):
+        return tuple(self.__historial)
