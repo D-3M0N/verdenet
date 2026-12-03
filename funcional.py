@@ -23,15 +23,18 @@ def promedio(numeros):
 
 
 def crear_umbral(minimo=None, maximo=None):
-    """RF-FP-3: CLOSURE. Regresa una función f(valor) que es True cuando el
+    """CLOSURE. Regresa una función f(valor) que es True cuando el
     valor está fuera de [minimo, maximo]. Un límite None se ignora."""
-    raise NotImplementedError
+    def fuera(valor):
+        return ((minimo is not None and valor < minimo)
+                or (maximo is not None and valor > maximo))
+    return fuera
 
 
 def detectar_alertas(lecturas, reglas):
-    """RF-FP-4: `reglas` es un dict {tipo: función}. Regresa una tupla con las
+    """`reglas` es un dict {tipo: función}. Regresa una tupla con las
     lecturas cuya regla (según su tipo) devuelve True."""
-    raise NotImplementedError
+    return tuple(filter(lambda l: l.tipo in reglas and reglas[l.tipo](l.valor), lecturas))
 
 
 def componer(*funciones):
