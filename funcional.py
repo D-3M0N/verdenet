@@ -19,6 +19,8 @@ def valores(lecturas):
 
 def promedio(numeros):
     """promedio usando reduce. Si la colección está vacía regresa 0.0."""
+    if not numeros:
+        return 0.0
     return reduce(lambda a, b: a + b, numeros) / len(numeros)
 
 
