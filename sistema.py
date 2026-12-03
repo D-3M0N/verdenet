@@ -2,36 +2,67 @@
 
 Equipo: ______________________________   Grupo: ________
 """
-from datos import LECTURAS_SIMULADAS      # noqa: F401  (úsalo al crear los sensores)
-from eventos import EventBus              # noqa: F401
-from funcional import crear_umbral, detectar_alertas   # noqa: F401
-from modelo import (Invernadero, LecturaInvalidaError, Riego, SensorHumedad,  # noqa: F401
+from datos import LECTURAS_SIMULADAS
+from eventos import EventBus
+from funcional import crear_umbral, detectar_alertas
+from modelo import (Invernadero, LecturaInvalidaError, Riego, SensorHumedad,
                     SensorTemperatura, Ventilador)
 
-# TODO RF-EV-3: reglas de alerta (crear_umbral):
-#   temperatura -> alerta si pasa de 32 °C      humedad -> alerta si baja de 40 %
-REGLAS = {}
+REGLAS = {
+    "temperatura": crear_umbral(maximo=32),
+    "humedad": crear_umbral(minimo=40),
+}
+ACTUADOR_POR_TIPO = {"temperatura": "ventilador", "humedad": "riego"}
 
 
 def construir_sistema():
-    """RF-EV-2 y RF-EV-3. Debe regresar la tupla (invernadero, bus, estado).
+    """Regresa (invernadero, bus, estado)."""
+    invernadero = Invernadero("VerdeNet")
+    invernadero.agregar_sensor(SensorTemperatura("T1", "Sección A", LECTURAS_SIMULADAS["T1"]))
+    invernadero.agregar_sensor(SensorHumedad("H1", "Sección A", LECTURAS_SIMULADAS["H1"]))
+    invernadero.agregar_actuador(Ventilador("ventilador"))
+    invernadero.agregar_actuador(Riego("riego"))
 
-    1. Crea el Invernadero con los sensores "T1" (SensorTemperatura) y "H1"
-       (SensorHumedad) usando LECTURAS_SIMULADAS, ambos en "Sección A", y los
-       actuadores "ventilador" (Ventilador) y "riego" (Riego).
-    2. Crea el EventBus y el diccionario de estado:
-         {"lecturas": (), "alertas": (), "errores": 0, "log": []}
-    3. Define los manejadores (funciones internas) y suscríbelos:
-         tick            -> lee cada sensor; publica "lectura_nueva"(lectura=...)
-                            o "lectura_invalida"(sensor_id=..., valor=...)
-         lectura_nueva   -> (a) agrega una línea al log:  "[tick 3] T1 temperatura = 35.8"
-                            (b) guarda la lectura en estado["lecturas"] (tupla nueva)
-                                y publica "alerta"(lectura=...) por cada anomalía
-         alerta          -> guarda en estado["alertas"], agrega "[ALERTA] temperatura 35.8 en T1",
-                            activa ventilador (temperatura) o riego (humedad) y publica
-                            "actuador_cambio"(mensaje=...)
-         actuador_cambio -> log:  "[ACTUADOR] ventilador encendido (ventilando)"
-         lectura_invalida-> estado["errores"] += 1 y log: "[ERROR] sensor T1 reportó -80.0"
-       ¡Ojo!: el ORDEN en que suscribes los manejadores de "lectura_nueva" cambia el orden del log.
-    """
-    raise NotImplementedError
+    bus = EventBus()
+    estado = {"lecturas": (), "alertas": (), "errores": 0, "log": []}
+
+    def al_tick(numero):
+        for sensor in invernadero.sensores:
+            try:
+                lectura = sensor.leer(numero)
+            except LecturaInvalidaError as error:
+                bus.publicar("lectura_invalida", sensor_id=error.sensor_id, valor=error.valor)
+            except StopIteration:
+                continue  # sensor sin más datos simulados
+            else:
+                bus.publicar("lectura_nueva", lectura=lectura)
+
+    def registrar_lectura(lectura):
+        estado["log"].append(
+            f"[tick {lectura.tick}] {lectura.sensor_id} {lectura.tipo} = {lectura.valor}")
+
+    def guardar_y_vigilar(lectura):
+        estado["lecturas"] = estado["lecturas"] + (lectura,)
+        for anomala in detectar_alertas((lectura,), REGLAS):
+            bus.publicar("alerta", lectura=anomala)
+
+    def atender_alerta(lectura):
+        estado["alertas"] = estado["alertas"] + (lectura,)
+        estado["log"].append(f"[ALERTA] {lectura.tipo} {lectura.valor} en {lectura.sensor_id}")
+        actuador = invernadero.obtener_actuador(ACTUADOR_POR_TIPO[lectura.tipo])
+        bus.publicar("actuador_cambio", mensaje=actuador.activar())
+
+    def registrar_actuador(mensaje):
+        estado["log"].append(f"[ACTUADOR] {mensaje}")
+
+    def registrar_error(sensor_id, valor):
+        estado["errores"] += 1
+        estado["log"].append(f"[ERROR] sensor {sensor_id} reportó {valor}")
+
+    bus.suscribir("tick", al_tick)
+    bus.suscribir("lectura_nueva", guardar_y_vigilar)
+    bus.suscribir("lectura_nueva", registrar_lectura)
+    bus.suscribir("alerta", atender_alerta)
+    bus.suscribir("actuador_cambio", registrar_actuador)
+    bus.suscribir("lectura_invalida", registrar_error)
+    return invernadero, bus, estado
