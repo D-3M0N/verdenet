@@ -38,19 +38,20 @@ def detectar_alertas(lecturas, reglas):
 
 
 def componer(*funciones):
-    """RF-FP-5: función de orden superior. componer(f, g)(x) == g(f(x))."""
-    raise NotImplementedError
+    """función de orden superior. componer(f, g)(x) == g(f(x))."""
+    return lambda x: reduce(lambda acc, f: f(acc), funciones, x)
 
 
 def a_fahrenheit(celsius):
-    """RF-FP-6: °F = °C * 9 / 5 + 32."""
-    raise NotImplementedError
+    """°F = °C * 9 / 5 + 32."""
+    return celsius * 9 / 5 + 32
 
 
 def lecturas_en_fahrenheit(lecturas):
-    """RF-FP-6: tupla NUEVA donde las temperaturas se convierten a °F
+    """tupla NUEVA donde las temperaturas se convierten a °F
     (usa dataclasses.replace; las lecturas originales no cambian)."""
-    raise NotImplementedError
+    return tuple(replace(l, valor=a_fahrenheit(l.valor)) if l.tipo == "temperatura" else l
+                 for l in lecturas)
 
 
 def resumen_por_tipo(lecturas):
