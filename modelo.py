@@ -118,9 +118,33 @@ class Riego(Actuador):
         return super().activar() + " (regando)"
 
 # ----------------------------------------------------------------- invernadero
-# TODO RF-OO-6: Invernadero (composición). Guarda sensores y actuadores en
-#   atributos privados y ofrece: agregar_sensor, agregar_actuador,
-#   obtener_sensor(id), obtener_actuador(nombre) (lanzan las excepciones
-#   propias si no existen) y la propiedad `sensores` que regresa una TUPLA.
 class Invernadero:
-    pass
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.__sensores = {}
+        self.__actuadores = {}
+
+    def agregar_sensor(self, sensor):
+        self.__sensores[sensor.sensor_id] = sensor
+
+    def agregar_actuador(self, actuador):
+        self.__actuadores[actuador.nombre] = actuador
+
+    def obtener_sensor(self, sensor_id):
+        try:
+            return self.__sensores[sensor_id]
+        except KeyError:
+            raise SensorNoEncontradoError(sensor_id) from None
+
+    def obtener_actuador(self, nombre):
+        try:
+            return self.__actuadores[nombre]
+        except KeyError:
+            raise ActuadorNoEncontradoError(nombre) from None
+
+    @property
+    def sensores(self):
+        return tuple(self.__sensores.values())
+
+    def __repr__(self):
+        return f"Invernadero('{self.nombre}', sensores={len(self.__sensores)})"
