@@ -60,8 +60,8 @@ def construir_sistema():
         estado["log"].append(f"[ERROR] sensor {sensor_id} reportó {valor}")
 
     bus.suscribir("tick", al_tick)
+    bus.suscribir("lectura_nueva", registrar_lectura)   # primero el log
     bus.suscribir("lectura_nueva", guardar_y_vigilar)
-    bus.suscribir("lectura_nueva", registrar_lectura)
     bus.suscribir("alerta", atender_alerta)
     bus.suscribir("actuador_cambio", registrar_actuador)
     bus.suscribir("lectura_invalida", registrar_error)
