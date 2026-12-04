@@ -5,23 +5,29 @@ Equipo: 67   Grupo: 2026B
 from datos import LECTURAS_SIMULADAS
 from eventos import EventBus
 from funcional import crear_umbral, detectar_alertas
-from modelo import (Invernadero, LecturaInvalidaError, Riego, SensorHumedad,
-                    SensorTemperatura, Ventilador)
+from modelo import (Invernadero, Lampara, LecturaInvalidaError, Riego, SensorHumedad,
+                    SensorLuz, SensorTemperatura, Ventilador)
 
 REGLAS = {
     "temperatura": crear_umbral(maximo=32),
     "humedad": crear_umbral(minimo=40),
+    "luz": crear_umbral(minimo=200),
 }
-ACTUADOR_POR_TIPO = {"temperatura": "ventilador", "humedad": "riego"}
+ACTUADOR_POR_TIPO = {"temperatura": "ventilador", "humedad": "riego", "luz": "lampara"}
+LECTURAS_LUZ = (800, 650, 400, 150, 120, 300, 500)
 
 
-def construir_sistema():
-    """Regresa (invernadero, bus, estado)."""
+def construir_sistema(con_luz=False, apagado_automatico=False):
+    """Regresa (invernadero, bus, estado). Las extensiones van apagadas por
+    defecto para conservar la salida original."""
     invernadero = Invernadero("VerdeNet")
     invernadero.agregar_sensor(SensorTemperatura("T1", "Sección A", LECTURAS_SIMULADAS["T1"]))
     invernadero.agregar_sensor(SensorHumedad("H1", "Sección A", LECTURAS_SIMULADAS["H1"]))
     invernadero.agregar_actuador(Ventilador("ventilador"))
     invernadero.agregar_actuador(Riego("riego"))
+    if con_luz:
+        invernadero.agregar_sensor(SensorLuz("L1", "Sección A", LECTURAS_LUZ))
+        invernadero.agregar_actuador(Lampara("lampara"))
 
     bus = EventBus()
     estado = {"lecturas": (), "alertas": (), "errores": 0, "log": []}
@@ -52,6 +58,13 @@ def construir_sistema():
         actuador = invernadero.obtener_actuador(ACTUADOR_POR_TIPO[lectura.tipo])
         bus.publicar("actuador_cambio", mensaje=actuador.activar())
 
+    def apagar_si_normal(lectura):
+        if detectar_alertas((lectura,), REGLAS):
+            return
+        actuador = invernadero.obtener_actuador(ACTUADOR_POR_TIPO[lectura.tipo])
+        if actuador.encendido:
+            bus.publicar("actuador_cambio", mensaje=actuador.desactivar())
+
     def registrar_actuador(mensaje):
         estado["log"].append(f"[ACTUADOR] {mensaje}")
 
@@ -62,6 +75,8 @@ def construir_sistema():
     bus.suscribir("tick", al_tick)
     bus.suscribir("lectura_nueva", registrar_lectura)   # primero el log
     bus.suscribir("lectura_nueva", guardar_y_vigilar)
+    if apagado_automatico:
+        bus.suscribir("lectura_nueva", apagar_si_normal)
     bus.suscribir("alerta", atender_alerta)
     bus.suscribir("actuador_cambio", registrar_actuador)
     bus.suscribir("lectura_invalida", registrar_error)
