@@ -57,6 +57,9 @@ def lecturas_en_fahrenheit(lecturas):
 
 
 def resumen_por_tipo(lecturas):
-    """RF-FP-7: dict {tipo: {"n","promedio","maximo","minimo"}} (promedio con
+    """dict {tipo: {"n","promedio","maximo","minimo"}} (promedio con
     round(..., 2)), ordenado por tipo. Construye el dict con una comprensión."""
-    raise NotImplementedError
+    grupos = {t: valores(solo_tipo(t, lecturas)) for t in sorted({l.tipo for l in lecturas})}
+    return {t: {"n": len(v), "promedio": round(promedio(v), 2),
+                "maximo": max(v), "minimo": min(v)}
+            for t, v in grupos.items()}
