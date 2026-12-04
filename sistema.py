@@ -1,6 +1,6 @@
 """Integración: objetos + funciones puras + eventos.
 
-Equipo: ______________________________   Grupo: ________
+Equipo: 67   Grupo: 2026B
 """
 from datos import LECTURAS_SIMULADAS
 from eventos import EventBus

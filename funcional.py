@@ -1,7 +1,7 @@
 """Paradigma funcional: análisis de lecturas con funciones PURAS.
 
 Reglas: sin variables globales, sin modificar los argumentos, sin print().
-Equipo: ______________________________   Grupo: ________
+Equipo: 67   Grupo: 2026B
 """
 from dataclasses import replace
 from functools import reduce

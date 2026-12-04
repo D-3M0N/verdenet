@@ -1,6 +1,6 @@
 """Paradigma orientado a eventos: bus de eventos (publicar / suscribir).
 
-Equipo: ______________________________   Grupo: ________
+Equipo: 67   Grupo: 2026B
 """
 
 

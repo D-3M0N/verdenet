@@ -1,6 +1,6 @@
 """Paradigma orientado a objetos: modelo del invernadero VerdeNet.
 
-Equipo: ______________________________   Grupo: ________
+Equipo: 67   Grupo: 2026B
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
