@@ -4,7 +4,7 @@ Reglas: sin variables globales, sin modificar los argumentos, sin print().
 Equipo: 67   Grupo: 2026B
 """
 from dataclasses import replace
-from functools import reduce
+from functools import partial, reduce
 
 
 def solo_tipo(tipo, lecturas):
@@ -63,3 +63,18 @@ def resumen_por_tipo(lecturas):
     return {t: {"n": len(v), "promedio": round(promedio(v), 2),
                 "maximo": max(v), "minimo": min(v)}
             for t, v in grupos.items()}
+
+
+def promedio_de(tipo):
+    """Regresa una función lecturas -> promedio de ese tipo."""
+    return componer(partial(solo_tipo, tipo), valores, promedio)
+
+
+def tendencia(lecturas, margen=0.5):
+    """Diferencias entre lecturas consecutivas de un mismo sensor y su
+    clasificación según el cambio total: "sube", "baja" o "estable"."""
+    v = valores(lecturas)
+    difs = tuple(b - a for a, b in zip(v, v[1:]))
+    total = sum(difs)
+    clase = "sube" if total > margen else "baja" if total < -margen else "estable"
+    return difs, clase
