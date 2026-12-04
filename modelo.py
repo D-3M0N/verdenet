@@ -89,6 +89,16 @@ class SensorHumedad(Sensor):
         if not 0 <= valor <= 100:
             raise LecturaInvalidaError(self.sensor_id, valor)
 
+
+class SensorLuz(Sensor):
+    TIPO = "luz"
+    UNIDAD = "lux"
+
+    def validar(self, valor):
+        if not 0 <= valor <= 100000:
+            raise LecturaInvalidaError(self.sensor_id, valor)
+
+
 # ------------------------------------------------------------------ actuadores
 class Actuador:
     def __init__(self, nombre):
@@ -116,6 +126,12 @@ class Ventilador(Actuador):
 class Riego(Actuador):
     def activar(self):
         return super().activar() + " (regando)"
+
+
+class Lampara(Actuador):
+    def activar(self):
+        return super().activar() + " (iluminando)"
+
 
 # ----------------------------------------------------------------- invernadero
 class Invernadero:
