@@ -1,0 +1,11 @@
+VerdeNet - Equipo 67 - Grupo 2026B
+
+Integrantes y responsabilidades:
+- Aaron Shael Aguilar Meis (MEIIS6777): modelo.py
+- Marco Antonio Renteria Moreno (MarcoRenteria84): funcioanl.py
+- Christian Elier Díaz Díaz (D-3M0N): eventos.py y sistema.py
+
+Ejecutar:
+  python main.py
+  python -m unittest -v test_proyecto test_extras
+  python consola.py
